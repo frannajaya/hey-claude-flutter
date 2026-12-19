@@ -19,7 +19,7 @@ A "Hey Claude" wake phrase for **Linux, macOS, Windows and Android** that hands 
 
 ### What the original plan was missing
 1. **Handoff to Claude's own voice input.** The plan only built its own STT + API client. The main use case is "say *Hey Claude* and Claude's own voice starts": Claude Desktop's Quick Entry dictation shortcut, Claude Code's hold-to-talk voice mode (`voiceEnabled`, hold <kbd>Space</kbd>), or the Claude Android app / default assistant.
-2. **A resource budget for the always-on part.** A hidden Flutter window plus Porcupine uses about 150 MB of RAM. The listeners are now tiny: one Python process on desktop and one foreground service on Android, and they decode audio only when there's sound.
+2. **A resource budget for the always-on part.** A hidden Flutter window plus Porcupine uses about 150 MB of RAM on top of the UI. The listeners are now small: one Python process on desktop and one foreground service on Android, and they decode audio only when there's sound.
 3. **A wake word without keys.** Porcupine needs an AccessKey plus a custom model. Both tracks use **Vosk with a grammar limited to the wake phrase**, offline and with no account.
 4. **Platform details:** key injection (xdotool / pynput), autostart (systemd / LaunchAgent / Startup folder), Android background limits (overlay permission to open Claude, a tap-to-talk notification fallback, battery optimisation, Quick Settings tile).
 5. **Turning it on and off:** `hey-claude on|off|status` on desktop; a switch, notification Stop action and Quick Settings tile on Android.

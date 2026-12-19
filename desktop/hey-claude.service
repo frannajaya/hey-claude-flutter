@@ -9,7 +9,7 @@ Restart=on-failure
 RestartSec=3
 Nice=10
 # Keep it small: one CPU-light process, capped memory.
-MemoryMax=200M
+MemoryMax=300M
 CPUQuota=50%
 
 [Install]

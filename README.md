@@ -68,7 +68,7 @@ Android 14+ doesn't allow microphone services to start at boot, so turn it on on
 
 ## Resource use
 
-- **Desktop:** one Python process (about 60 MB RAM with the small Vosk model, well under 1% CPU while idle). On Linux, the systemd unit caps it at 200 MB and 50% of one CPU.
+- **Desktop:** one Python process (about 165 MB RAM with the small Vosk model, which is mostly the model itself; around 2% CPU of one core while listening). On Linux, the systemd unit caps it at 300 MB and 50% of one CPU.
 - **Android:** one foreground service. It decodes audio only while there's sound.
 
 ## Limitations
