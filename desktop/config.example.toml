@@ -1,0 +1,32 @@
+# hey-claude config. Location:
+#   Linux:   ~/.config/hey-claude/config.toml
+#   macOS:   ~/Library/Application Support/hey-claude/config.toml
+#   Windows: %LOCALAPPDATA%\hey-claude\config.toml
+# Every key is optional; per-platform defaults are in heyclaude.py (TARGETS / DEFAULTS).
+# Each target can also override `check`, `launch` and `launch_wait` (how the app is found/started).
+
+# Which target the wake phrase starts: "desktop" or "code" (or any target you add below).
+target = "desktop"
+
+# Phrases to listen for. Vosk only knows dictionary words, so add near-misses if detection is weak.
+phrases = ["hey claude"]
+
+# Mic level that counts as sound. Run `hey-claude --levels`, speak, and pick a value
+# between your room noise and your voice.
+threshold = 400
+
+# Seconds of quiet that mean you stopped talking (ends hold-to-talk in "code" mode).
+silence = 1.2
+
+# Claude Desktop: in Claude Desktop Settings, set "Quick Entry dictation shortcut" to this combo.
+[targets.desktop]
+mode = "press"            # tap the keys once
+keys = "ctrl+alt+space"   # names: ctrl alt shift cmd space enter, or a letter
+end_keys = ""             # e.g. "enter" to send right after you stop talking
+
+# Claude Code: run `/voice` once in Claude Code (or set "voiceEnabled": true in ~/.claude/settings.json).
+# Opens/focuses a terminal running `claude` and holds Space while you speak.
+[targets.code]
+mode = "hold"
+keys = "space"
+end_keys = ""             # e.g. "enter" to submit automatically
