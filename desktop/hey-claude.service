@@ -1,0 +1,16 @@
+[Unit]
+Description=Hey Claude wake phrase listener
+After=graphical-session.target pipewire.service pulseaudio.service
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/share/hey-claude/venv/bin/python %h/.local/share/hey-claude/heyclaude.py
+Restart=on-failure
+RestartSec=3
+Nice=10
+# Keep it small: one CPU-light process, capped memory.
+MemoryMax=200M
+CPUQuota=50%
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.env*
+*.ppn
+*.ggml
+*.bin
+android/key.properties
+*.jks
+build/
