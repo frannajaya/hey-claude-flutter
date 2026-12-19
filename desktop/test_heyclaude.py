@@ -140,10 +140,11 @@ class PynputKeysTest(unittest.TestCase):
         with FakePynput() as fake:
             keys = hc.PynputKeys(100)
             keys.down("space")
-            time.sleep(0.1)
+            deadline = time.monotonic() + 2  # wait for repeats; slow CI runners need more than 0.1 s
+            while fake.events.count(("down", "space")) < 4 and time.monotonic() < deadline:
+                time.sleep(0.01)
             keys.up("space")
-        downs = [e for e in fake.events if e == ("down", "space")]
-        self.assertGreater(len(downs), 3)  # auto-repeat happened
+        self.assertGreaterEqual(fake.events.count(("down", "space")), 4)  # first press + repeats
         self.assertEqual(fake.events[-1], ("up", "space"))
 
 
