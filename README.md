@@ -39,10 +39,17 @@ Then, on any desktop:
 3. Try it in the foreground first: `hey-claude --dry-run` (it only logs what it hears).
 4. Turn it on, including at login: `hey-claude on`. Turn it off with `hey-claude off`; check it with `hey-claude status`.
 
-`config.toml` lives in `~/.config/hey-claude/` (Linux), `~/Library/Application Support/hey-claude/` (macOS) or `%LOCALAPPDATA%\hey-claude\` (Windows). See [config.example.toml](desktop/config.example.toml).
+### Settings
+
+```bash
+hey-claude settings
+```
+This opens a settings page in your browser: what to open, the shortcut, wake phrases, mic threshold (with a live level meter), pause length, chime, and on/off. On Linux it's also in your app menu as **Hey Claude Settings**. The page is served only on your own computer and stops after you close it. Saving restarts the listener if it's on.
+
+You can also edit `config.toml` by hand; the page keeps your comments. It lives in `~/.config/hey-claude/` (Linux), `~/Library/Application Support/hey-claude/` (macOS) or `%LOCALAPPDATA%\hey-claude\` (Windows). See [config.example.toml](desktop/config.example.toml).
 
 ### Tuning
-- `hey-claude --levels` shows live mic levels. Set `threshold` between your room noise and your voice.
+- `hey-claude settings` → **Test mic**, or `hey-claude --levels`, shows live mic levels. Set `threshold` between your room noise and your voice.
 - If "Hey Claude" is missed, add near-miss phrases, e.g. `phrases = ["hey claude", "hey cloud"]`.
 - Start speaking after the chime. Words spoken before the chime aren't passed on.
 
@@ -80,10 +87,14 @@ Android 14+ doesn't allow microphone services to start at boot, so turn it on on
 ## Project layout
 
 ```
-desktop/   heyclaude.py, installers (install.sh, install.ps1), systemd unit, tests
+desktop/   heyclaude.py, heyclaude_settings.py (settings page), installers (install.sh, install.ps1), systemd unit, tests
 android/   Kotlin app: WakeService, WakeDetector, Handoff, MainActivity, tile
 plan.md    roadmap (Flutter chat app is an optional later track)
 ```
+
+## Working on this with Claude Code
+
+Keep prompts small: one task, and the file if you know it, e.g. "add a volume setting to `heyclaude_settings.py`". [CLAUDE.md](CLAUDE.md) already gives Claude the project context, so you don't need to repeat it, and short prompts use fewer tokens.
 
 ## License
 

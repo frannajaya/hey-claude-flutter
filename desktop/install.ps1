@@ -30,7 +30,7 @@ if (-not (Test-Path $model)) {
   Remove-Item -Recurse -Force $tmp
 }
 
-Copy-Item heyclaude.py (Join-Path $Data "heyclaude.py") -Force
+Copy-Item heyclaude.py, heyclaude_settings.py $Data -Force
 $conf = Join-Path $Data "config.toml"
 if (-not (Test-Path $conf)) { Copy-Item config.example.toml $conf }
 Set-Content -Path (Join-Path $Data "hey-claude.cmd") -Value "@`"$venvPy`" `"$Data\heyclaude.py`" %*" -Encoding ASCII
@@ -42,5 +42,6 @@ Write-Host ""
 Write-Host "Installed. Open a new terminal, then:"
 Write-Host "  1. Claude Desktop -> Settings -> set the Quick Entry dictation shortcut to Ctrl+Alt+Space"
 Write-Host "     (or change 'keys' in $conf)."
+Write-Host "  - Change settings:            hey-claude settings"
 Write-Host "  - Try it in the foreground:   hey-claude --dry-run"
 Write-Host "  - Turn it on (and at login):  hey-claude on        Turn off:  hey-claude off"
