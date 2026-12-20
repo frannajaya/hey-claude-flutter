@@ -43,6 +43,7 @@ if [ ! -d "$DATA/model" ]; then
 fi
 
 install -m 755 heyclaude.py "$DATA/heyclaude.py"
+install -m 644 heyclaude_settings.py "$DATA/heyclaude_settings.py"
 [ -f "$CONF/config.toml" ] || cp config.example.toml "$CONF/config.toml"
 cat > "$HOME/.local/bin/hey-claude" <<SH
 #!/bin/sh
@@ -54,6 +55,17 @@ if [ "$(uname -s)" = Linux ]; then
   mkdir -p "$HOME/.config/systemd/user"
   install -m 644 hey-claude.service "$HOME/.config/systemd/user/hey-claude.service"
   systemctl --user daemon-reload
+  APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+  mkdir -p "$APPS"
+  cat > "$APPS/hey-claude-settings.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Hey Claude Settings
+Comment=Wake phrase, microphone and shortcut settings
+Exec="$HOME/.local/bin/hey-claude" settings
+Icon=audio-input-microphone
+Categories=Utility;Settings;
+DESKTOP
 fi
 
 echo
@@ -64,5 +76,6 @@ if [ "$(uname -s)" = Darwin ]; then
   echo "  2. System Settings → Privacy & Security: allow Microphone and Accessibility for"
   echo "     \"$DATA/venv/bin/python\" (macOS asks on first run)."
 fi
+echo "  • Change settings:            hey-claude settings"
 echo "  • Try it in the foreground:   hey-claude --dry-run"
 echo "  • Turn it on (and at login):  hey-claude on        Turn off:  hey-claude off"

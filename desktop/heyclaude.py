@@ -110,7 +110,7 @@ DEFAULTS = {
 def load_config(path=CONFIG):
     cfg = json.loads(json.dumps(DEFAULTS))  # deep copy
     if path.exists():
-        user = tomllib.loads(path.read_text())
+        user = tomllib.loads(path.read_text(encoding="utf-8"))
         targets = user.pop("targets", {})
         cfg.update(user)
         for name, t in targets.items():
@@ -388,23 +388,44 @@ def service(action):
             subprocess.call(["taskkill", "/PID", PID_FILE.read_text().strip(), "/F"], creationflags=NO_WINDOW)
             PID_FILE.unlink(missing_ok=True)
         return 0
-    pid = PID_FILE.read_text().strip() if PID_FILE.exists() else ""
-    tasks = subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True).stdout if pid else ""
-    running = bool(pid) and pid in tasks
+    running = is_running()
     print(f"hey-claude is {'running' if running else 'stopped'}; autostart {'on' if WIN_STARTUP.exists() else 'off'}")
     return 0 if running else 3
+
+
+def is_running():
+    """Is the background listener running?"""
+    if PLATFORM == "linux":
+        cmd = ["systemctl", "--user", "is-active", "--quiet", "hey-claude.service"]
+    elif PLATFORM == "mac":
+        cmd = ["launchctl", "list", "dev.heyclaude.listener"]
+    else:
+        pid = PID_FILE.read_text().strip() if PID_FILE.exists() else ""
+        return bool(pid) and pid in subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True,
+                                                   text=True, creationflags=NO_WINDOW).stdout
+    return subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False).returncode == 0
+
+
+def restart():
+    if PLATFORM == "linux":
+        return subprocess.call(["systemctl", "--user", "restart", "hey-claude.service"])
+    service("off")
+    return service("on")
 
 
 # --- main ---------------------------------------------------------------------------------------
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("command", nargs="?", default="run", choices=["run", "on", "off", "status"])
+    ap.add_argument("command", nargs="?", default="run", choices=["run", "on", "off", "status", "settings"])
     ap.add_argument("--target", help="override the configured target (desktop, code, ...)")
     ap.add_argument("--dry-run", action="store_true", help="log detections, don't press any keys")
     ap.add_argument("--levels", action="store_true", help="print mic levels to tune 'threshold'")
     args = ap.parse_args()
 
+    if args.command == "settings":
+        import heyclaude_settings
+        return heyclaude_settings.main()
     if args.command != "run":
         sys.exit(service(args.command))
 
@@ -420,6 +441,9 @@ def main():
             level = int(rms(chunk))
             print(f"{level:6d} {'#' * min(level // 50, 70)}", flush=True)
 
+    DATA.mkdir(parents=True, exist_ok=True)
+    PID_FILE.write_text(str(os.getpid()))  # before the slow model load, so `off` works during it
+
     import vosk  # imported late so on/off/status/--levels work without it
 
     vosk.SetLogLevel(-1)
@@ -429,8 +453,6 @@ def main():
     grammar = json.dumps([p.lower() for p in cfg["phrases"]] + ["[unk]"])
     rec = vosk.KaldiRecognizer(vosk.Model(str(model_path)), RATE, grammar)
 
-    DATA.mkdir(parents=True, exist_ok=True)
-    PID_FILE.write_text(str(os.getpid()))
     keys = None if args.dry_run else keyboard(cfg)
     listener = Listener(cfg, rec, make_handoff(cfg, chunks, keys, args.dry_run))
     print(f"hey-claude listening for {cfg['phrases']} → target '{cfg['target']}' ({PLATFORM})", flush=True)
